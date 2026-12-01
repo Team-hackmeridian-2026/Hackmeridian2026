@@ -225,25 +225,45 @@ function memoOf(tx: AnchorTransaction): Memo {
 }
 
 /**
- * The signed payment of each withdrawal, by anchor transaction id. A retry resends that same
- * transaction: if the first send landed although Horizon timed out or the connection dropped,
- * Horizon answers with its result instead of a second payment going out.
+ * An account's last withdrawal with this anchor, kept in localStorage so a page reload does not
+ * lose it: its anchor transaction id, its asset code and, once signed, its payment.
  */
-const payments = new Map<string, string>();
+export type SavedWithdrawal = { id: string; asset: string; payment?: string };
 
-/** Sends the funds the anchor is waiting for, with the memo it uses to match the payment. */
+const savedKey = (address: string) => `biolicensing.cashOut.${ANCHOR_DOMAIN}.${address}`;
+
+export function savedWithdrawal(address: string): SavedWithdrawal | null {
+  try {
+    return JSON.parse(localStorage.getItem(savedKey(address)) ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+export function saveWithdrawal(address: string, saved: SavedWithdrawal | null) {
+  if (saved) localStorage.setItem(savedKey(address), JSON.stringify(saved));
+  else localStorage.removeItem(savedKey(address));
+}
+
+/**
+ * Sends the funds the anchor is waiting for, with the memo it uses to match the payment.
+ * A retry, even after a reload, resends the saved signed transaction: if the first send landed
+ * although Horizon timed out or the connection dropped, Horizon answers with its result instead
+ * of a second payment going out.
+ */
 export async function payAnchor(signer: Signer, a: AnchorAsset, tx: AnchorTransaction): Promise<string> {
   const { withdraw_anchor_account: destination, amount_in: amount } = tx;
   if (!destination || !amount) throw new Error(i18n.t("errors.anchor.noPaymentDetails"));
+  const saved = savedWithdrawal(signer.address);
   const signed =
-    payments.get(tx.id) ??
+    (saved?.id === tx.id && saved.payment) ||
     (await sign(signer, (b) => b.addOperation(Operation.payment({ destination, asset: toAsset(a), amount })).addMemo(memoOf(tx))));
-  payments.set(tx.id, signed);
+  saveWithdrawal(signer.address, { id: tx.id, asset: a.code, payment: signed });
   try {
     return await send(signed);
   } catch (err) {
     // Refused with result codes (expired, underfunded…): nothing was paid, so the next try signs a new one.
-    if (err instanceof TransactionFailedError) payments.delete(tx.id);
+    if (err instanceof TransactionFailedError) saveWithdrawal(signer.address, { id: tx.id, asset: a.code });
     throw err;
   }
 }

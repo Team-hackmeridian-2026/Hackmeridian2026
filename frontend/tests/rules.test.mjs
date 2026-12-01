@@ -4,6 +4,13 @@ import { createServer } from "vite";
 
 // i18n/index.ts sets <html lang> when it loads; Node has no DOM.
 globalThis.document ??= { documentElement: {} };
+// anchor.ts keeps the cash-out withdrawal in localStorage, which Node 22 does not have.
+const storage = new Map();
+globalThis.localStorage ??= {
+  getItem: (key) => storage.get(key) ?? null,
+  setItem: (key, value) => storage.set(key, String(value)),
+  removeItem: (key) => storage.delete(key),
+};
 
 // As in format.test.mjs: Vite loads the app's real modules.
 const vite = await createServer({ configFile: false, appType: "custom", logLevel: "error", server: { middlewareMode: true, hmr: false } });
@@ -92,7 +99,7 @@ test("anchor failures read as the anchor's own message, or a translated one", as
 
 test("a cash-out payment retried after an unanswered send is not paid twice", async () => {
   const { Horizon, Account, TransactionFailedError } = await vite.ssrLoadModule("@stellar/stellar-sdk");
-  const { payAnchor } = await vite.ssrLoadModule("/src/stellar/anchor.ts");
+  const { payAnchor, savedWithdrawal } = await vite.ssrLoadModule("/src/stellar/anchor.ts");
   const server = Horizon.Server.prototype;
   const original = { loadAccount: server.loadAccount, submitTransaction: server.submitTransaction };
   const address = Keypair.random().publicKey();
@@ -109,6 +116,8 @@ test("a cash-out payment retried after an unanswered send is not paid twice", as
     const first = withdrawal("w1");
     answer = () => Promise.reject(new Error("timeout of 60000ms exceeded"));
     await assert.rejects(payAnchor(signer, xlm, first));
+    // Kept in storage, so a retry after a page reload resends it too.
+    assert.deepEqual(savedWithdrawal(address), { id: "w1", asset: "native", payment: sent[0] });
     answer = async () => ({ hash: "abc123" });
     assert.equal(await payAnchor(signer, xlm, first), "abc123");
     assert.equal(signatures, 1);

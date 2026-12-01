@@ -11,6 +11,8 @@ import {
   displayCode,
   getTransaction,
   payAnchor,
+  saveWithdrawal,
+  savedWithdrawal,
   startWithdrawal,
   type AnchorAsset,
   type AnchorStatus,
@@ -116,11 +118,26 @@ export function CashOut() {
 
   async function signIn() {
     if (!signer) return;
-    const jwt = await step("signIn", () => authenticate(signer));
-    if (jwt) {
-      setToken(jwt);
-      push({ kind: "success", text: t("cashOut.signedInToast", { domain: ANCHOR_DOMAIN }) });
+    const session = await step("signIn", async () => {
+      const jwt = await authenticate(signer);
+      // A withdrawal a page reload interrupted. One still "incomplete" has moved no money, so it starts over.
+      const saved = savedWithdrawal(signer.address);
+      const resume =
+        saved && config.data?.assets.some((a) => a.code === saved.asset)
+          ? await getTransaction(jwt, saved.id).then(
+              (tx) => (tx.status === "incomplete" ? null : { asset: saved.asset, tx }),
+              () => null,
+            )
+          : null;
+      return { jwt, resume };
+    });
+    if (!session) return;
+    setToken(session.jwt);
+    if (session.resume) {
+      setAssetCode(session.resume.asset);
+      setTx(session.resume.tx);
     }
+    push({ kind: "success", text: t("cashOut.signedInToast", { domain: ANCHOR_DOMAIN }) });
   }
 
   async function start() {
@@ -129,6 +146,7 @@ export function CashOut() {
     const popup = window.open("", "anchor", "width=500,height=750");
     const started = await step("start", () => startWithdrawal(token, asset, signer.address));
     if (!started) return popup?.close();
+    saveWithdrawal(signer.address, { id: started.id, asset: asset.code });
     if (popup) popup.location.href = started.url;
     else window.open(started.url, "_blank");
     // If this first read fails, keep the id: the polling below picks the withdrawal up, instead
@@ -288,7 +306,7 @@ export function CashOut() {
                     </a>
                   )}
                   {TERMINAL.includes(tx.status) && (
-                    <Button variant="secondary" onClick={() => (setTx(null), setPaymentHash(""))} className="self-start">
+                    <Button variant="secondary" onClick={() => (saveWithdrawal(signer.address, null), setTx(null), setPaymentHash(""))} className="self-start">
                       {t("cashOut.newWithdrawal")}
                     </Button>
                   )}
