@@ -104,35 +104,34 @@ flowchart TB
 
 | Contract | ID |
 | --- | --- |
-| `ip_license_nft` | [`CD2GLTHS6VVN6VP6OSB4VYS3TBTWMDLX7RPV2TXZ6BRHXEEMQI6RAJXL`](https://stellar.expert/explorer/testnet/contract/CD2GLTHS6VVN6VP6OSB4VYS3TBTWMDLX7RPV2TXZ6BRHXEEMQI6RAJXL) |
-| `milestone_escrow` | [`CDBSNH5VM4CE6LI7SQSMSOP6QSR245UJ5AVVTYIDWCD2FQP74K3WL6S5`](https://stellar.expert/explorer/testnet/contract/CDBSNH5VM4CE6LI7SQSMSOP6QSR245UJ5AVVTYIDWCD2FQP74K3WL6S5) |
-| `royalty_splitter` | [`CDPWS5BGN6ET6USIUMGMOUOPODBBJPMTQ7YVWHNJL3OF3MP3E46KRZT2`](https://stellar.expert/explorer/testnet/contract/CDPWS5BGN6ET6USIUMGMOUOPODBBJPMTQ7YVWHNJL3OF3MP3E46KRZT2) |
+| `ip_license_nft` | [`CC3YBS6UTJF6ZSREKDJBIQCDNGDPTKLBUCNHD2VOABH475GRDEMSVUHI`](https://stellar.expert/explorer/testnet/contract/CC3YBS6UTJF6ZSREKDJBIQCDNGDPTKLBUCNHD2VOABH475GRDEMSVUHI) |
+| `milestone_escrow` | [`CCVE3O56MMQ57APXKPBW46T5QQFIB6L2P77RV3GQVHY3W5KP4JXEFTQU`](https://stellar.expert/explorer/testnet/contract/CCVE3O56MMQ57APXKPBW46T5QQFIB6L2P77RV3GQVHY3W5KP4JXEFTQU) |
+| `royalty_splitter` | [`CDDGVRWDUZV6K3DIUI7Z7X6DTDDSX6FCX4PRHYCNZZABRQZORTVKFLMC`](https://stellar.expert/explorer/testnet/contract/CDDGVRWDUZV6K3DIUI7Z7X6DTDDSX6FCX4PRHYCNZZABRQZORTVKFLMC) |
 | Circle EURC (SAC) | [`CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ`](https://stellar.expert/explorer/testnet/contract/CCUUDM434BMZMYWYDITHFXHDMIVTGGD6T2I5UKNX5BSLXLW7HVR4MCGZ) |
 
 The front-end reads these IDs from `frontend/src/deployment.json`.
 
 > **Source and deployment.** These contracts match the contract source of
-> release [`3.1.0`](https://github.com/Team-hackmeridian-2026/Hackmeridian2026/releases/tag/3.1.0)
-> (`soroban-sdk` 29): a lab can no longer fund its own round
-> ([#76](https://github.com/Team-hackmeridian-2026/Hackmeridian2026/pull/76)) and the unused `burn_shares` is gone
-> ([#82](https://github.com/Team-hackmeridian-2026/Hackmeridian2026/pull/82)), on top of 3.0's shares minted when a milestone
-> pays the lab ([#67](https://github.com/Team-hackmeridian-2026/Hackmeridian2026/pull/67)), the one-time share minter
-> ([#68](https://github.com/Team-hackmeridian-2026/Hackmeridian2026/pull/68)), and the round deadline, `reclaim` and the
-> arbiter checks of 2.0 ([#46](https://github.com/Team-hackmeridian-2026/Hackmeridian2026/pull/46)).
-> They were redeployed on 2026-11-11, so licences created on the previous
+> `main` at [`206837a`](https://github.com/Team-hackmeridian-2026/Hackmeridian2026/commit/206837a),
+> built with `soroban-sdk` 30.0.0 ([#131](https://github.com/Team-hackmeridian-2026/Hackmeridian2026/pull/131)).
+> Since release [`3.1.0`](https://github.com/Team-hackmeridian-2026/Hackmeridian2026/releases/tag/3.1.0),
+> a funding round's deadline is capped at five years
+> ([#107](https://github.com/Team-hackmeridian-2026/Hackmeridian2026/pull/107)), and the escrow's unused `admin`,
+> `resolve` and `total_projects` are gone ([#110](https://github.com/Team-hackmeridian-2026/Hackmeridian2026/pull/110)).
+> They were redeployed on 2026-12-01, so licences created on the previous
 > contracts no longer appear in the app.
 
 ### On-chain evidence (testnet)
 
 | Step | Transaction |
 | --- | --- |
-| Licence IP-NFT minted | [`c4092a66…`](https://stellar.expert/explorer/testnet/tx/c4092a66992dcfd8ced93b8e8634ef6e7baff57b9d562724a218c458881e5ee3) |
-| Royalty split locked | [`7738f1d5…`](https://stellar.expert/explorer/testnet/tx/7738f1d505ae41de1156b667499aa5f16f16fa2f9e0126df9e25b9f40f1315aa) |
-| Funding round opened | [`d73b5043…`](https://stellar.expert/explorer/testnet/tx/d73b5043261bb9d5c8e6373be61e6ae347df213d1c60d76260253bf3da1b6bab) |
-| Escrow funded in Circle EURC | [`cd70b413…`](https://stellar.expert/explorer/testnet/tx/cd70b4135acfb565d30f2d9151626c5a060614ee1f2b4e04270fac27b74f4d2b) |
-| Milestone proof submitted | [`fcbb5c9d…`](https://stellar.expert/explorer/testnet/tx/fcbb5c9d29993ac26e51a2baf587a716790e19cb4945a6ea049b8c90eff4a8f8) |
-| Milestone disputed by the investor | [`b2ccf642…`](https://stellar.expert/explorer/testnet/tx/b2ccf642d1c45c0a5eaa8b69b2c2c0f155110cd04783d9cff34a4ad17f7315ef) |
-| Arbiter split: 60 % to the lab, 40 % refunded | [`cfa6207a…`](https://stellar.expert/explorer/testnet/tx/cfa6207a4721380507eedfdafb2f8bca1c79bd25c01b22b9ce966c20d1523a87) |
+| Licence IP-NFT minted | [`30b50141…`](https://stellar.expert/explorer/testnet/tx/30b50141ab2cc2c2a8bae7d884d5658248d69182632d15e43663ffbea757eec8) |
+| Royalty split locked | [`b98ab68e…`](https://stellar.expert/explorer/testnet/tx/b98ab68e8196ecc33c4dc02a705347b840c4cf359956962eb61060d5a736a5a7) |
+| Funding round opened | [`f3e9a67f…`](https://stellar.expert/explorer/testnet/tx/f3e9a67f79f02d52515afc858d54bac28b026da82a84053a61882b37b6bad30e) |
+| Escrow funded in Circle EURC | [`cf596a5c…`](https://stellar.expert/explorer/testnet/tx/cf596a5cb2c9d7cffd085f9814eb9bced159c3c5333c11e8ed6a7ddc30c69954) |
+| Milestone proof submitted | [`c847363c…`](https://stellar.expert/explorer/testnet/tx/c847363c0463c090974e8c04f54b3ced0f11e1f74041d22f8ff2dad6b1dae890) |
+| Milestone disputed by the investor | [`e37e3815…`](https://stellar.expert/explorer/testnet/tx/e37e3815ba27973f2bebb1a4ece2a872c59c2414ddbc299cbb52098e3229e6cc) |
+| Arbiter split: 60 % to the lab, 40 % refunded | [`0ba250ff…`](https://stellar.expert/explorer/testnet/tx/0ba250ff45a1a3f7dccc26ec90940a98c30d6d600d6572017d48320facf69bf8) |
 
 ### The contracts
 
