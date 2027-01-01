@@ -55,7 +55,7 @@ jobs:
         with:
           workspaces: contracts
       - name: Install the Stellar CLI
-        uses: stellar/stellar-cli@v30.0.1
+        uses: stellar/stellar-cli@v30.1.0
 
       - name: Load the testnet identities
         env:
